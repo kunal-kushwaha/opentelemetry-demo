@@ -440,7 +440,22 @@ func (p *productCatalog) SearchProducts(ctx context.Context, req *pb.SearchProdu
 }
 
 func (p *productCatalog) checkProductFailure(ctx context.Context, id string) bool {
-	return flags.ProductCatalogFailure.Value(ctx, openfeature.NewTargetlessEvaluationContext(map[string]any{"product_id": id}))
+	details, _ := flags.ProductCatalogFailure.ValueWithDetails(ctx, openfeature.NewTargetlessEvaluationContext(map[string]any{"product_id": id}))
+
+	attrs := []attribute.KeyValue{
+		semconv.FeatureFlagKey(flags.ProductCatalogFailure.String()),
+		semconv.FeatureFlagProviderName(openfeature.ProviderMetadata().Name),
+		semconv.FeatureFlagResultValueKey.Bool(details.Value),
+	}
+	if details.Variant != "" {
+		attrs = append(attrs, semconv.FeatureFlagResultVariant(details.Variant))
+	}
+	if details.Reason != "" {
+		attrs = append(attrs, semconv.FeatureFlagResultReasonKey.String(strings.ToLower(string(details.Reason))))
+	}
+	trace.SpanFromContext(ctx).SetAttributes(attrs...)
+
+	return details.Value
 }
 
 func triggerLockContentionLoop(ctx context.Context) {
