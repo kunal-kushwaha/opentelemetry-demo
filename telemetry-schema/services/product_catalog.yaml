@@ -12,3 +12,8 @@ attribute_groups:
       - ref: demo.product.id
       - ref: demo.product.name
       - ref: demo.product.search.count
+      - ref: feature_flag.key
+      - ref: feature_flag.provider.name
+      - ref: feature_flag.result.value
+      - ref: feature_flag.result.variant
+      - ref: feature_flag.result.reason
