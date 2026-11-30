@@ -1,5 +1,5 @@
 change_type: enhancement
 component: product-catalog
 note: "Record the `productCatalogFailure` flag evaluation on the `GetProduct` server span using the `feature_flag.*` semantic convention attributes"
-issues: []
+issues: [1]
 subtext:
